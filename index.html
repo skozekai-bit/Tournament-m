@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOENIX PRO | THE ULTIMATE HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #00f2ff; --secondary: #7000ff; --dark: #02040a; 
+            --card: rgba(15, 23, 42, 0.7); --text: #f1f5f9; --gold: #fde047;
+            --danger: #ff2d55; --success: #00ffa3; 
+            --neon: 0 0 20px rgba(0, 242, 255, 0.4);
+            --glass: blur(15px);
+        }
+
+        body { 
+            background: var(--dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(112, 0, 255, 0.15) 0%, transparent 30%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 255, 0.1) 0%, transparent 30%);
+            color: var(--text); font-family: 'Rajdhani', sans-serif; margin: 0; 
+            overflow-x: hidden; min-height: 100vh;
+        }
+
+        /* --- SECURE AUTH OVERLAY --- */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 4, 10, 0.98); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(25px); transition: 0.8s ease;
+        }
+        .login-card {
+            background: var(--card); border: 1px solid rgba(0, 242, 255, 0.3);
+            padding: 40px 30px; border-radius: 24px; text-align: center;
+            box-shadow: var(--neon); width: 85%; max-width: 380px;
+        }
+        .auth-method { display: flex; flex-direction: column; gap: 12px; margin-top: 25px; }
+        .btn-auth {
+            padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05); color: white; cursor: pointer;
+            font-family: 'Rajdhani'; font-weight: 700; font-size: 0.95rem;
+            display: flex; align-items: center; justify-content: center; gap: 12px; transition: 0.3s;
+        }
+        .btn-auth:hover { background: rgba(255,255,255,0.15); border-color: var(--primary); }
+        .google-btn { background: #fff; color: #000; border: none; }
+        #manual-input-box { display: none; margin-top: 20px; animation: slideUp 0.4s ease; }
+
+        /* --- DASHBOARD UI --- */
+        header { 
+            background: rgba(0, 0, 0, 0.85); padding: 30px 20px; text-align: center; 
+            border-bottom: 2px solid var(--primary); box-shadow: var(--neon); 
+            backdrop-filter: var(--glass); cursor: crosshair;
+        }
+        h1 { font-family: 'Orbitron', sans-serif; margin: 0; font-size: 1.6rem; letter-spacing: 5px; color: var(--primary); text-shadow: var(--neon); }
+        
+        .tabs { 
+            display: grid; grid-template-columns: repeat(4, 1fr); 
+            background: rgba(0,0,0,0.9); position: sticky; top: 0; z-index: 100; 
+            backdrop-filter: var(--glass); border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .tab-btn { 
+            padding: 20px 5px; cursor: pointer; border: none; background: none; 
+            color: #64748b; font-family: 'Orbitron'; font-size: 0.65rem; font-weight: bold;
+            transition: 0.3s; border-bottom: 3px solid transparent;
+        }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(0, 242, 255, 0.05); }
+
+        .container { padding: 25px; max-width: 600px; margin: auto; padding-bottom: 120px; }
+        .hidden { display: none !important; }
+        
+        .card { 
+            background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+            padding: 25px; border-radius: 20px; margin-top: 25px;
+            backdrop-filter: var(--glass); box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-pro { 
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border: none; padding: 16px; border-radius: 12px; color: white; 
+            font-weight: 800; font-family: 'Orbitron'; cursor: pointer; width: 100%;
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
+        }
+        .btn-pro:active { transform: scale(0.96); }
+
+        .match-row { 
+            background: rgba(255,255,255,0.03); padding: 18px; border-radius: 15px; 
+            margin-bottom: 12px; border-left: 4px solid var(--secondary);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        
+        input, select { 
+            width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: white; 
+            box-sizing: border-box; font-family: 'Rajdhani'; font-size: 1rem;
+        }
+        label { font-size: 0.75rem; color: var(--primary); font-family: 'Orbitron'; margin-top: 15px; display: block; }
+        .timer { font-family: 'Orbitron'; color: var(--gold); font-size: 1.5rem; text-align: center; margin: 15px 0; }
+        #admin-section { background: #000; padding: 50px 25px; border-top: 4px solid var(--secondary); margin-top: 60px; }
+        .del-x { color: var(--danger); background: none; border: none; font-weight: bold; cursor: pointer; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div class="login-card">
+        <div id="auth-main">
+            <h2 style="font-family:Orbitron; color:var(--primary); margin:0;">PHOENIX ACCESS</h2>
+            <p style="font-size:0.75rem; opacity:0.6; margin: 10px 0 20px;">AUTHENTICATE TO ENTER ARENA</p>
+            <div class="auth-method">
+                <button class="btn-auth google-btn" onclick="handleAuth('Google')">
+                    <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" width="18"> Google Account
+                </button>
+                <button class="btn-auth" onclick="showManual('Email')">📧 Email Address</button>
+                <button class="btn-auth" onclick="showManual('Phone')">📱 Phone Number</button>
+            </div>
+        </div>
+        <div id="manual-input-box">
+            <h3 id="manual-title" style="font-family:Orbitron; font-size:0.9rem; color:var(--primary);"></h3>
+            <input type="text" id="manual-cred" placeholder="Enter here...">
+            <button class="btn-pro" onclick="handleAuth('Manual')">Enter Hub</button>
+            <button onclick="hideManual()" style="background:none; border:none; color:white; opacity:0.4; margin-top:20px; cursor:pointer;">← Back</button>
+        </div>
+    </div>
+</div>
+
+<header id="root-gate"><h1>PHOENIX PRO</h1></header>
+
+<nav class="tabs">
+    <button class="tab-btn active" onclick="nav('v-home', event)">HOME</button>
+    <button class="tab-btn" onclick="nav('v-match', event)">BRACKET</button>
+    <button class="tab-btn" onclick="nav('v-rank', event)">RANKS</button>
+    <button class="tab-btn" onclick="nav('v-join', event)">JOIN</button>
+</nav>
+
+<div class="container">
+    <div id="v-home" class="tab-content">
+        <div class="card">
+            <h3 style="font-family:Orbitron; text-align:center; margin:0; font-size:0.7rem; color:var(--primary); letter-spacing:2px;">NEXT KICKOFF</h3>
+            <div id="countdown" class="timer">--H --M --S</div>
+        </div>
+        <div id="tourney-list"></div>
+    </div>
+
+    <div id="v-join" class="tab-content hidden">
+        <div class="card">
+            <h2 style="margin:0 0 20px 0; font-family:Orbitron; color:var(--primary)">Squad Entry</h2>
+            <label>TOURNAMENT</label>
+            <select id="reg-event-select"></select>
+            <div style="background:rgba(0,0,0,0.4); padding:15px; border-radius:12px; border:1px dashed var(--primary); display:flex; justify-content:space-between; align-items:center; margin:15px 0;">
+                <code id="upi-val" style="color:var(--gold); font-weight:bold; font-size:1.1rem;">7629998818@fam</code>
+                <button onclick="navigator.clipboard.writeText('7629998818@fam'); alert('UPI Copied!')" style="background:var(--primary); border:none; border-radius:6px; padding:8px 15px; font-family:Orbitron; font-size:0.7rem; cursor:pointer;">COPY</button>
+            </div>
+            <input type="text" id="reg-id" placeholder="Squad Name">
+            <input type="text" id="reg-txn" placeholder="Transaction ID">
+            <button class="btn-pro" onclick="submitReg()">Validate Squad</button>
+        </div>
+    </div>
+
+    <div id="v-match" class="tab-content hidden">
+        <h2 style="font-family:Orbitron; text-align:center; color:var(--primary)">Live Brackets</h2>
+        <div id="match-list"></div>
+    </div>
+
+    <div id="v-rank" class="tab-content hidden">
+        <div class="card">
+            <h2 style="font-family:Orbitron; color:var(--gold); margin:0;">Hall of Fame</h2>
+            <input type="text" id="rank-search" placeholder="Search squads..." onkeyup="render()" style="margin-top:15px;">
+            <div id="rank-body" style="margin-top:10px;"></div>
+        </div>
+    </div>
+</div>
+
+<div id="admin-section" class="hidden">
+    <h2 style="text-align:center; color:var(--secondary); font-family:Orbitron; letter-spacing:4px;">ROOT CONTROL</h2>
+    <div class="card">
+        <h3>Manage Events</h3>
+        <input type="text" id="adm-name" placeholder="Event Name">
+        <input type="text" id="adm-prize" placeholder="Prize Pool">
+        <input type="datetime-local" id="adm-time">
+        <button class="btn-pro" onclick="addTourney()">Add Event</button>
+        <div id="adm-event-list" style="margin-top:20px;"></div>
+    </div>
+    <div class="card">
+        <h3>Squad Approvals</h3>
+        <div id="notify-list"></div>
+        <button class="btn-pro" style="background:var(--secondary); margin-top:20px;" onclick="genMatches()">Generate Final Brackets</button>
+    </div>
+    <div class="card">
+        <h3>Set Match Winners</h3>
+        <div id="adm-match-results"></div>
+        <button onclick="if(confirm('Wipe All Data?')) {localStorage.clear(); location.reload();}" style="background:none; border:none; color:var(--danger); width:100%; margin-top:40px; cursor:pointer; font-family:Orbitron; opacity:0.5;">[ FACTORY RESET ]</button>
+    </div>
+</div>
+
+<script>
+    // --- AUTH LOGIC ---
+    function showManual(type) {
+        document.getElementById('auth-main').style.display = 'none';
+        document.getElementById('manual-input-box').style.display = 'block';
+        document.getElementById('manual-title').innerText = "ENTER " + type.toUpperCase();
+    }
+    function hideManual() {
+        document.getElementById('auth-main').style.display = 'block';
+        document.getElementById('manual-input-box').style.display = 'none';
+    }
+    function handleAuth(m) {
+        const overlay = document.getElementById('login-overlay');
+        overlay.style.opacity = '0';
+        setTimeout(() => overlay.style.display = 'none', 800);
+    }
+
+    // --- CORE ENGINE ---
+    let adminClicks = 0;
+    const ROOT_PASS = "200908";
+
+    document.getElementById('root-gate').onclick = () => {
+        adminClicks++;
+        if (adminClicks === 4) {
+            if (prompt("ENTER ROOT KEY:") === ROOT_PASS) {
+                document.getElementById('admin-section').classList.remove('hidden');
+                window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+            }
+            adminClicks = 0;
+        }
+        setTimeout(() => adminClicks = 0, 2000);
+    };
+
+    function nav(id, e) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.remove('hidden');
+        if(e) e.currentTarget.classList.add('active');
+        render();
+    }
+
+    // --- DATA HANDLING ---
+    function addTourney() {
+        const name = document.getElementById('adm-name').value;
+        const prize = document.getElementById('adm-prize').value;
+        const time = document.getElementById('adm-time').value;
+        if(!name || !prize || !time) return alert("Fill all fields");
+        let events = JSON.parse(localStorage.getItem('ml_events')) || [];
+        events.push({ name, prize, time });
+        localStorage.setItem('ml_events', JSON.stringify(events));
+        render();
+    }
+
+    function submitReg() {
+        const event = document.getElementById('reg-event-select').value;
+        const squadId = document.getElementById('reg-id').value;
+        const txn = document.getElementById('reg-txn').value;
+        if(!event || !squadId || !txn) return alert("Fill all fields");
+        let squads = JSON.parse(localStorage.getItem('ml_squads')) || [];
+        squads.push({ event, squadId, txn, status: 'Pending', wins: 0 });
+        localStorage.setItem('ml_squads', JSON.stringify(squads));
+        alert("Verification Sent!");
+        nav('v-home');
+    }
+
+    function verifySquad(i) {
+        let squads = JSON.parse(localStorage.getItem('ml_squads'));
+        squads[i].status = "Verified";
+        localStorage.setItem('ml_squads', JSON.stringify(squads));
+        render();
+    }
+
+    function genMatches() {
+        let squads = JSON.parse(localStorage.getItem('ml_squads')) || [];
+        let verified = squads.filter(s => s.status === "Verified");
+        if(verified.length < 2) return alert("Need 2+ verified teams");
+        let matches = [];
+        verified.sort(() => Math.random() - 0.5);
+        for (let i = 0; i < verified.length; i += 2) {
+            if(!verified[i+1]) matches.push({ teamA: verified[i].squadId, teamB: "BYE", winner: verified[i].squadId });
+            else matches.push({ teamA: verified[i].squadId, teamB: verified[i+1].squadId, winner: null });
+        }
+        localStorage.setItem('ml_matches', JSON.stringify(matches));
+        render();
+    }
+
+    function setWinner(mIdx, teamId) {
+        let matches = JSON.parse(localStorage.getItem('ml_matches'));
+        let squads = JSON.parse(localStorage.getItem('ml_squads'));
+        matches[mIdx].winner = teamId;
+        let sIdx = squads.findIndex(s => s.squadId === teamId);
+        if(sIdx !== -1) squads[sIdx].wins++;
+        localStorage.setItem('ml_matches', JSON.stringify(matches));
+        localStorage.setItem('ml_squads', JSON.stringify(squads));
+        render();
+    }
+
+    function render() {
+        const events = JSON.parse(localStorage.getItem('ml_events')) || [];
+        const squads = JSON.parse(localStorage.getItem('ml_squads')) || [];
+        const matches = JSON.parse(localStorage.getItem('ml_matches')) || [];
+        const search = document.getElementById('rank-search').value.toLowerCase();
+
+        // Join Dropdown
+        document.getElementById('reg-event-select').innerHTML = events.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+
+        // Home List
+        document.getElementById('tourney-list').innerHTML = events.map(e => `
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.6rem; background:var(--primary); color:#000; padding:3px 8px; border-radius:5px; font-weight:bold;">TOURNAMENT</span>
+                    <small style="color:var(--primary); font-family:Orbitron; font-size:0.65rem;">${new Date(e.time).toLocaleString([], {dateStyle:'short', timeStyle:'short'})}</small>
+                </div>
+                <h3 style="margin:12px 0; font-family:Orbitron; letter-spacing:1px;">${e.name}</h3>
+                <p style="color:var(--gold); font-family:Orbitron; margin:0; font-size:1rem;">💰 PRIZE: ${e.prize}</p>
+                <button class="btn-pro" onclick="nav('v-join')" style="padding:12px; font-size:0.75rem; margin-top:15px;">ENTER ARENA</button>
+            </div>
+        `).join('');
+
+        // Brackets
+        document.getElementById('match-list').innerHTML = matches.map(m => `
+            <div class="match-row">
+                <div style="flex:1; text-align:right;"><strong>${m.teamA}</strong> ${m.winner===m.teamA?'🏆':''}</div>
+                <div style="color:var(--primary); font-weight:bold; margin:0 15px; font-size:0.8rem; opacity:0.5;">VS</div>
+                <div style="flex:1; text-align:left;">${m.winner===m.teamB?'🏆':''} <strong>${m.teamB}</strong></div>
+            </div>
+        `).join('') || '<p style="text-align:center; opacity:0.5; margin-top:40px;">Brackets Coming Soon...</p>';
+
+        // Rankings
+        const filtered = squads.filter(s => s.squadId.toLowerCase().includes(search)).sort((a,b) => b.wins - a.wins);
+        document.getElementById('rank-body').innerHTML = filtered.map((s, i) => `
+            <div class="match-row" style="border-left-color:${i===0?'var(--gold)':'var(--primary)'}">
+                <span><span style="opacity:0.5; margin-right:8px;">#${i+1}</span> ${s.squadId}</span>
+                <span style="color:var(--gold); font-weight:bold;">${s.wins} WINS</span>
+            </div>
+        `).join('');
+
+        // Admin Notification
+        document.getElementById('notify-list').innerHTML = squads.map((s, i) => `
+            <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                <small><strong>${s.squadId}</strong><br>${s.event} | ${s.txn}</small>
+                <div>
+                    ${s.status==='Pending'?`<button onclick="verifySquad(${i})" style="color:var(--success); background:none; border:none; font-weight:bold; cursor:pointer;">APPROVE</button>`:'✅'}
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('adm-match-results').innerHTML = matches.map((m, i) => `
+            <div style="margin-bottom:12px;">
+                <small>${m.teamA} vs ${m.teamB}</small>
+                <select onchange="setWinner(${i}, this.value)">
+                    <option value="">Winner?</option>
+                    <option value="${m.teamA}">${m.teamA}</option>
+                    <option value="${m.teamB}">${m.teamB}</option>
+                </select>
+            </div>
+        `).join('');
+    }
+
+    // Dynamic Timer Engine
+    setInterval(() => {
+        const events = JSON.parse(localStorage.getItem('ml_events')) || [];
+        if(!events.length) return document.getElementById('countdown').innerHTML = "STAY TUNED";
+        const now = new Date().getTime();
+        const future = events.map(e => new Date(e.time).getTime()).filter(t => t > now).sort((a,b) => a - b);
+        if(!future.length) return document.getElementById('countdown').innerHTML = "WAR LIVE";
+        let diff = future[0] - now;
+        let h = Math.floor(diff/3600000); let m = Math.floor((diff%3600000)/60000); let s = Math.floor((diff%60000)/1000);
+        document.getElementById('countdown').innerHTML = `${h}H ${m}M ${s}S`;
+    }, 1000);
+
+    render();
+</script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PHOENIX PRO | THE ULTIMATE HUB</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --primary: #00f2ff; --secondary: #7000ff; --dark: #02040a; 
+            --card: rgba(15, 23, 42, 0.7); --text: #f1f5f9; --gold: #fde047;
+            --danger: #ff2d55; --success: #00ffa3; 
+            --neon: 0 0 20px rgba(0, 242, 255, 0.4);
+            --glass: blur(15px);
+        }
+
+        body { 
+            background: var(--dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(112, 0, 255, 0.15) 0%, transparent 30%),
+                radial-gradient(circle at 90% 80%, rgba(0, 242, 255, 0.1) 0%, transparent 30%);
+            color: var(--text); font-family: 'Rajdhani', sans-serif; margin: 0; 
+            overflow-x: hidden; min-height: 100vh;
+        }
+
+        /* --- SECURE AUTH OVERLAY --- */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(2, 4, 10, 0.98); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            backdrop-filter: blur(25px); transition: 0.8s ease;
+        }
+        .login-card {
+            background: var(--card); border: 1px solid rgba(0, 242, 255, 0.3);
+            padding: 40px 30px; border-radius: 24px; text-align: center;
+            box-shadow: var(--neon); width: 85%; max-width: 380px;
+        }
+        .auth-method { display: flex; flex-direction: column; gap: 12px; margin-top: 25px; }
+        .btn-auth {
+            padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.05); color: white; cursor: pointer;
+            font-family: 'Rajdhani'; font-weight: 700; font-size: 0.95rem;
+            display: flex; align-items: center; justify-content: center; gap: 12px; transition: 0.3s;
+        }
+        .btn-auth:hover { background: rgba(255,255,255,0.15); border-color: var(--primary); }
+        .google-btn { background: #fff; color: #000; border: none; }
+        #manual-input-box { display: none; margin-top: 20px; animation: slideUp 0.4s ease; }
+
+        /* --- DASHBOARD UI --- */
+        header { 
+            background: rgba(0, 0, 0, 0.85); padding: 30px 20px; text-align: center; 
+            border-bottom: 2px solid var(--primary); box-shadow: var(--neon); 
+            backdrop-filter: var(--glass); cursor: crosshair;
+        }
+        h1 { font-family: 'Orbitron', sans-serif; margin: 0; font-size: 1.6rem; letter-spacing: 5px; color: var(--primary); text-shadow: var(--neon); }
+        
+        .tabs { 
+            display: grid; grid-template-columns: repeat(4, 1fr); 
+            background: rgba(0,0,0,0.9); position: sticky; top: 0; z-index: 100; 
+            backdrop-filter: var(--glass); border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .tab-btn { 
+            padding: 20px 5px; cursor: pointer; border: none; background: none; 
+            color: #64748b; font-family: 'Orbitron'; font-size: 0.65rem; font-weight: bold;
+            transition: 0.3s; border-bottom: 3px solid transparent;
+        }
+        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: rgba(0, 242, 255, 0.05); }
+
+        .container { padding: 25px; max-width: 600px; margin: auto; padding-bottom: 120px; }
+        .hidden { display: none !important; }
+        
+        .card { 
+            background: var(--card); border: 1px solid rgba(255,255,255,0.1);
+            padding: 25px; border-radius: 20px; margin-top: 25px;
+            backdrop-filter: var(--glass); box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .btn-pro { 
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            border: none; padding: 16px; border-radius: 12px; color: white; 
+            font-weight: 800; font-family: 'Orbitron'; cursor: pointer; width: 100%;
+            text-transform: uppercase; letter-spacing: 2px; transition: 0.3s;
+        }
+        .btn-pro:active { transform: scale(0.96); }
+
+        .match-row { 
+            background: rgba(255,255,255,0.03); padding: 18px; border-radius: 15px; 
+            margin-bottom: 12px; border-left: 4px solid var(--secondary);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        
+        input, select { 
+            width: 100%; padding: 15px; margin: 10px 0; border-radius: 12px; 
+            border: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.4); color: white; 
+            box-sizing: border-box; font-family: 'Rajdhani'; font-size: 1rem;
+        }
+        label { font-size: 0.75rem; color: var(--primary); font-family: 'Orbitron'; margin-top: 15px; display: block; }
+        .timer { font-family: 'Orbitron'; color: var(--gold); font-size: 1.5rem; text-align: center; margin: 15px 0; }
+        #admin-section { background: #000; padding: 50px 25px; border-top: 4px solid var(--secondary); margin-top: 60px; }
+        .del-x { color: var(--danger); background: none; border: none; font-weight: bold; cursor: pointer; opacity: 0.6; }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div class="login-card">
+        <div id="auth-main">
+            <h2 style="font-family:Orbitron; color:var(--primary); margin:0;">PHOENIX ACCESS</h2>
+            <p style="font-size:0.75rem; opacity:0.6; margin: 10px 0 20px;">AUTHENTICATE TO ENTER ARENA</p>
+            <div class="auth-method">
+                <button class="btn-auth google-btn" onclick="handleAuth('Google')">
+                    <img src="https://www.gstatic.com/images/branding/product/1x/gsa_512dp.png" width="18"> Google Account
+                </button>
+                <button class="btn-auth" onclick="showManual('Email')">📧 Email Address</button>
+                <button class="btn-auth" onclick="showManual('Phone')">📱 Phone Number</button>
+            </div>
+        </div>
+        <div id="manual-input-box">
+            <h3 id="manual-title" style="font-family:Orbitron; font-size:0.9rem; color:var(--primary);"></h3>
+            <input type="text" id="manual-cred" placeholder="Enter here...">
+            <button class="btn-pro" onclick="handleAuth('Manual')">Enter Hub</button>
+            <button onclick="hideManual()" style="background:none; border:none; color:white; opacity:0.4; margin-top:20px; cursor:pointer;">← Back</button>
+        </div>
+    </div>
+</div>
+
+<header id="root-gate"><h1>PHOENIX PRO</h1></header>
+
+<nav class="tabs">
+    <button class="tab-btn active" onclick="nav('v-home', event)">HOME</button>
+    <button class="tab-btn" onclick="nav('v-match', event)">BRACKET</button>
+    <button class="tab-btn" onclick="nav('v-rank', event)">RANKS</button>
+    <button class="tab-btn" onclick="nav('v-join', event)">JOIN</button>
+</nav>
+
+<div class="container">
+    <div id="v-home" class="tab-content">
+        <div class="card">
+            <h3 style="font-family:Orbitron; text-align:center; margin:0; font-size:0.7rem; color:var(--primary); letter-spacing:2px;">NEXT KICKOFF</h3>
+            <div id="countdown" class="timer">--H --M --S</div>
+        </div>
+        <div id="tourney-list"></div>
+    </div>
+
+    <div id="v-join" class="tab-content hidden">
+        <div class="card">
+            <h2 style="margin:0 0 20px 0; font-family:Orbitron; color:var(--primary)">Squad Entry</h2>
+            <label>TOURNAMENT</label>
+            <select id="reg-event-select"></select>
+            <div style="background:rgba(0,0,0,0.4); padding:15px; border-radius:12px; border:1px dashed var(--primary); display:flex; justify-content:space-between; align-items:center; margin:15px 0;">
+                <code id="upi-val" style="color:var(--gold); font-weight:bold; font-size:1.1rem;">7629998818@fam</code>
+                <button onclick="navigator.clipboard.writeText('7629998818@fam'); alert('UPI Copied!')" style="background:var(--primary); border:none; border-radius:6px; padding:8px 15px; font-family:Orbitron; font-size:0.7rem; cursor:pointer;">COPY</button>
+            </div>
+            <input type="text" id="reg-id" placeholder="Squad Name">
+            <input type="text" id="reg-txn" placeholder="Transaction ID">
+            <button class="btn-pro" onclick="submitReg()">Validate Squad</button>
+        </div>
+    </div>
+
+    <div id="v-match" class="tab-content hidden">
+        <h2 style="font-family:Orbitron; text-align:center; color:var(--primary)">Live Brackets</h2>
+        <div id="match-list"></div>
+    </div>
+
+    <div id="v-rank" class="tab-content hidden">
+        <div class="card">
+            <h2 style="font-family:Orbitron; color:var(--gold); margin:0;">Hall of Fame</h2>
+            <input type="text" id="rank-search" placeholder="Search squads..." onkeyup="render()" style="margin-top:15px;">
+            <div id="rank-body" style="margin-top:10px;"></div>
+        </div>
+    </div>
+</div>
+
+<div id="admin-section" class="hidden">
+    <h2 style="text-align:center; color:var(--secondary); font-family:Orbitron; letter-spacing:4px;">ROOT CONTROL</h2>
+    <div class="card">
+        <h3>Manage Events</h3>
+        <input type="text" id="adm-name" placeholder="Event Name">
+        <input type="text" id="adm-prize" placeholder="Prize Pool">
+        <input type="datetime-local" id="adm-time">
+        <button class="btn-pro" onclick="addTourney()">Add Event</button>
+        <div id="adm-event-list" style="margin-top:20px;"></div>
+    </div>
+    <div class="card">
+        <h3>Squad Approvals</h3>
+        <div id="notify-list"></div>
+        <button class="btn-pro" style="background:var(--secondary); margin-top:20px;" onclick="genMatches()">Generate Final Brackets</button>
+    </div>
+    <div class="card">
+        <h3>Set Match Winners</h3>
+        <div id="adm-match-results"></div>
+        <button onclick="if(confirm('Wipe All Data?')) {localStorage.clear(); location.reload();}" style="background:none; border:none; color:var(--danger); width:100%; margin-top:40px; cursor:pointer; font-family:Orbitron; opacity:0.5;">[ FACTORY RESET ]</button>
+    </div>
+</div>
+
+<script>
+    // --- AUTH LOGIC ---
+    function showManual(type) {
+        document.getElementById('auth-main').style.display = 'none';
+        document.getElementById('manual-input-box').style.display = 'block';
+        document.getElementById('manual-title').innerText = "ENTER " + type.toUpperCase();
+    }
+    function hideManual() {
+        document.getElementById('auth-main').style.display = 'block';
+        document.getElementById('manual-input-box').style.display = 'none';
+    }
+    function handleAuth(m) {
+        const overlay = document.getElementById('login-overlay');
+        overlay.style.opacity = '0';
+        setTimeout(() => overlay.style.display = 'none', 800);
+    }
+
+    // --- CORE ENGINE ---
+    let adminClicks = 0;
+    const ROOT_PASS = "200908";
+
+    document.getElementById('root-gate').onclick = () => {
+        adminClicks++;
+        if (adminClicks === 4) {
+            if (prompt("ENTER ROOT KEY:") === ROOT_PASS) {
+                document.getElementById('admin-section').classList.remove('hidden');
+                window.scrollTo({top: document.body.scrollHeight, behavior:'smooth'});
+            }
+            adminClicks = 0;
+        }
+        setTimeout(() => adminClicks = 0, 2000);
+    };
+
+    function nav(id, e) {
+        document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(id).classList.remove('hidden');
+        if(e) e.currentTarget.classList.add('active');
+        render();
+    }
+
+    // --- DATA HANDLING ---
+    function addTourney() {
+        const name = document.getElementById('adm-name').value;
+        const prize = document.getElementById('adm-prize').value;
+        const time = document.getElementById('adm-time').value;
+        if(!name || !prize || !time) return alert("Fill all fields");
+        let events = JSON.parse(localStorage.getItem('ml_events')) || [];
+        events.push({ name, prize, time });
+        localStorage.setItem('ml_events', JSON.stringify(events));
+        render();
+    }
+
+    function submitReg() {
+        const event = document.getElementById('reg-event-select').value;
+        const squadId = document.getElementById('reg-id').value;
+        const txn = document.getElementById('reg-txn').value;
+        if(!event || !squadId || !txn) return alert("Fill all fields");
+        let squads = JSON.parse(localStorage.getItem('ml_squads')) || [];
+        squads.push({ event, squadId, txn, status: 'Pending', wins: 0 });
+        localStorage.setItem('ml_squads', JSON.stringify(squads));
+        alert("Verification Sent!");
+        nav('v-home');
+    }
+
+    function verifySquad(i) {
+        let squads = JSON.parse(localStorage.getItem('ml_squads'));
+        squads[i].status = "Verified";
+        localStorage.setItem('ml_squads', JSON.stringify(squads));
+        render();
+    }
+
+    function genMatches() {
+        let squads = JSON.parse(localStorage.getItem('ml_squads')) || [];
+        let verified = squads.filter(s => s.status === "Verified");
+        if(verified.length < 2) return alert("Need 2+ verified teams");
+        let matches = [];
+        verified.sort(() => Math.random() - 0.5);
+        for (let i = 0; i < verified.length; i += 2) {
+            if(!verified[i+1]) matches.push({ teamA: verified[i].squadId, teamB: "BYE", winner: verified[i].squadId });
+            else matches.push({ teamA: verified[i].squadId, teamB: verified[i+1].squadId, winner: null });
+        }
+        localStorage.setItem('ml_matches', JSON.stringify(matches));
+        render();
+    }
+
+    function setWinner(mIdx, teamId) {
+        let matches = JSON.parse(localStorage.getItem('ml_matches'));
+        let squads = JSON.parse(localStorage.getItem('ml_squads'));
+        matches[mIdx].winner = teamId;
+        let sIdx = squads.findIndex(s => s.squadId === teamId);
+        if(sIdx !== -1) squads[sIdx].wins++;
+        localStorage.setItem('ml_matches', JSON.stringify(matches));
+        localStorage.setItem('ml_squads', JSON.stringify(squads));
+        render();
+    }
+
+    function render() {
+        const events = JSON.parse(localStorage.getItem('ml_events')) || [];
+        const squads = JSON.parse(localStorage.getItem('ml_squads')) || [];
+        const matches = JSON.parse(localStorage.getItem('ml_matches')) || [];
+        const search = document.getElementById('rank-search').value.toLowerCase();
+
+        // Join Dropdown
+        document.getElementById('reg-event-select').innerHTML = events.map(e => `<option value="${e.name}">${e.name}</option>`).join('');
+
+        // Home List
+        document.getElementById('tourney-list').innerHTML = events.map(e => `
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:0.6rem; background:var(--primary); color:#000; padding:3px 8px; border-radius:5px; font-weight:bold;">TOURNAMENT</span>
+                    <small style="color:var(--primary); font-family:Orbitron; font-size:0.65rem;">${new Date(e.time).toLocaleString([], {dateStyle:'short', timeStyle:'short'})}</small>
+                </div>
+                <h3 style="margin:12px 0; font-family:Orbitron; letter-spacing:1px;">${e.name}</h3>
+                <p style="color:var(--gold); font-family:Orbitron; margin:0; font-size:1rem;">💰 PRIZE: ${e.prize}</p>
+                <button class="btn-pro" onclick="nav('v-join')" style="padding:12px; font-size:0.75rem; margin-top:15px;">ENTER ARENA</button>
+            </div>
+        `).join('');
+
+        // Brackets
+        document.getElementById('match-list').innerHTML = matches.map(m => `
+            <div class="match-row">
+                <div style="flex:1; text-align:right;"><strong>${m.teamA}</strong> ${m.winner===m.teamA?'🏆':''}</div>
+                <div style="color:var(--primary); font-weight:bold; margin:0 15px; font-size:0.8rem; opacity:0.5;">VS</div>
+                <div style="flex:1; text-align:left;">${m.winner===m.teamB?'🏆':''} <strong>${m.teamB}</strong></div>
+            </div>
+        `).join('') || '<p style="text-align:center; opacity:0.5; margin-top:40px;">Brackets Coming Soon...</p>';
+
+        // Rankings
+        const filtered = squads.filter(s => s.squadId.toLowerCase().includes(search)).sort((a,b) => b.wins - a.wins);
+        document.getElementById('rank-body').innerHTML = filtered.map((s, i) => `
+            <div class="match-row" style="border-left-color:${i===0?'var(--gold)':'var(--primary)'}">
+                <span><span style="opacity:0.5; margin-right:8px;">#${i+1}</span> ${s.squadId}</span>
+                <span style="color:var(--gold); font-weight:bold;">${s.wins} WINS</span>
+            </div>
+        `).join('');
+
+        // Admin Notification
+        document.getElementById('notify-list').innerHTML = squads.map((s, i) => `
+            <div style="background:rgba(255,255,255,0.05); padding:12px; border-radius:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">
+                <small><strong>${s.squadId}</strong><br>${s.event} | ${s.txn}</small>
+                <div>
+                    ${s.status==='Pending'?`<button onclick="verifySquad(${i})" style="color:var(--success); background:none; border:none; font-weight:bold; cursor:pointer;">APPROVE</button>`:'✅'}
+                </div>
+            </div>
+        `).join('');
+
+        document.getElementById('adm-match-results').innerHTML = matches.map((m, i) => `
+            <div style="margin-bottom:12px;">
+                <small>${m.teamA} vs ${m.teamB}</small>
+                <select onchange="setWinner(${i}, this.value)">
+                    <option value="">Winner?</option>
+                    <option value="${m.teamA}">${m.teamA}</option>
+                    <option value="${m.teamB}">${m.teamB}</option>
+                </select>
+            </div>
+        `).join('');
+    }
+
+    // Dynamic Timer Engine
+    setInterval(() => {
+        const events = JSON.parse(localStorage.getItem('ml_events')) || [];
+        if(!events.length) return document.getElementById('countdown').innerHTML = "STAY TUNED";
+        const now = new Date().getTime();
+        const future = events.map(e => new Date(e.time).getTime()).filter(t => t > now).sort((a,b) => a - b);
+        if(!future.length) return document.getElementById('countdown').innerHTML = "WAR LIVE";
+        let diff = future[0] - now;
+        let h = Math.floor(diff/3600000); let m = Math.floor((diff%3600000)/60000); let s = Math.floor((diff%60000)/1000);
+        document.getElementById('countdown').innerHTML = `${h}H ${m}M ${s}S`;
+    }, 1000);
+
+    render();
+</script>
+</body>
+</html>
+
